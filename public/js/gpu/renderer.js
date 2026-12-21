@@ -434,6 +434,14 @@ export class GPURenderer {
     const c = this.domElement;
     c.width = Math.floor(w * this.ratio);
     c.height = Math.floor(h * this.ratio);
+    // the screen-sized multisampled colour and depth go now, not at the next frame: a renderer that stops drawing
+    // (the galaxy under a story battle) would otherwise keep them, over 200 MB on a high-density screen
+    const s = this.canvasState;
+    if (s && (s.w !== c.width || s.h !== c.height)) {
+      this.canvasState = null;
+      if (this.encoder) this.later(s.color, s.depth);
+      else for (const t of [s.color, s.depth]) t.destroy();
+    }
     if (style && c.style) {
       c.style.width = w + 'px';
       c.style.height = h + 'px';

@@ -23,6 +23,11 @@ export async function launchLinkedMission(game, request) {
   game.mouse.in = false;
   game.setUIPause('linked-tactical', true);
   game.audio?.hold?.();
+  // the galaxy draws nothing while the battle window covers it, so its screen-sized buffers (the 3D view's and the
+  // planet names') go until it comes back: the battle needs its own set, and both together pushed 8 GB machines into
+  // swap. closeLinkedDocument's fit() sizes them again.
+  game.renderer?.setSize?.(1, 1, false);
+  if (game.names) game.names.width = game.names.height = 1;
   const frame = (session.frame = document.createElement('iframe'));
   frame.title = 'Tactical battle';
   frame.className = 'linked-battle';
